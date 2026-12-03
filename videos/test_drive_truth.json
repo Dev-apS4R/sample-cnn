@@ -1,0 +1,115 @@
+{
+ "video": "test_drive.mp4",
+ "fps": 25,
+ "duration": 46.84,
+ "signs": [
+  {
+   "name": "speed_limit",
+   "region": "IN",
+   "value": 40,
+   "at_m": 28.0
+  },
+  {
+   "name": "pedestrian_crossing",
+   "region": "IN",
+   "value": null,
+   "at_m": 52.0
+  },
+  {
+   "name": "no_left_turn",
+   "region": "IN",
+   "value": null,
+   "at_m": 62.0
+  },
+  {
+   "name": "school_ahead",
+   "region": "IN",
+   "value": null,
+   "at_m": 118.0
+  },
+  {
+   "name": "stop",
+   "region": "IN",
+   "value": null,
+   "at_m": 132.0
+  },
+  {
+   "name": "speed_limit",
+   "region": "IN",
+   "value": 60,
+   "at_m": 196.0
+  },
+  {
+   "name": "turn_left_ahead",
+   "region": "IN",
+   "value": null,
+   "at_m": 214.0
+  },
+  {
+   "name": "narrow_road",
+   "region": "IN",
+   "value": null,
+   "at_m": 248.0
+  },
+  {
+   "name": "no_u_turn",
+   "region": "EU",
+   "value": null,
+   "at_m": 262.0
+  },
+  {
+   "name": "roundabout_ahead",
+   "region": "IN",
+   "value": null,
+   "at_m": 300.0
+  },
+  {
+   "name": "cattle",
+   "region": "IN",
+   "value": null,
+   "at_m": 318.0
+  }
+ ],
+ "turns": [
+  {
+   "t_start": 8.04,
+   "t_end": 10.04,
+   "degrees": 90.0
+  },
+  {
+   "t_start": 31.2,
+   "t_end": 33.52,
+   "degrees": -90.0
+  },
+  {
+   "t_start": 38.92,
+   "t_end": 40.8,
+   "degrees": 90.0
+  }
+ ],
+ "stops": [
+  22.84,
+  26.36
+ ],
+ "light_spans": [
+  {
+   "state": "red",
+   "t_start": 5.96,
+   "t_end": 25.36
+  },
+  {
+   "state": "green",
+   "t_start": 25.4,
+   "t_end": 28.32
+  }
+ ],
+ "expected_violations": [
+  "prohibited_turn (no_left_turn at 62 m, then a left turn)"
+ ],
+ "intended_clean": [
+  "stopped at the STOP sign (132 m) and at the red light",
+  "followed the compulsory-left sign at 214 m",
+  "made no U-turn after the no-U-turn sign at 262 m"
+ ],
+ "path_len_m": 347.0
+}

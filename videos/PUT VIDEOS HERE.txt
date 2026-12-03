@@ -1,0 +1,2 @@
+Drop dash-cam clips in this folder, or drag them onto the console window.
+Results are written alongside each clip as <name>.nv.json.
