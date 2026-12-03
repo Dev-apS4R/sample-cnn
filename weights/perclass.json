@@ -1,0 +1,590 @@
+{
+ "summary": {
+  "n": 8000,
+  "conf": 0.62,
+  "top1_all": 0.721,
+  "top1_critical": 0.795,
+  "at_gate_all": 0.945,
+  "at_gate_critical": 0.958,
+  "coverage_all": 0.568,
+  "coverage_critical": 0.666
+ },
+ "per_class": {
+  "ahead_only": {
+   "n": 113,
+   "top1": 0.832,
+   "at_gate": 0.936,
+   "coverage": 0.69,
+   "critical": true,
+   "confused_with": "pedestrian_only"
+  },
+  "ahead_or_left": {
+   "n": 111,
+   "top1": 0.856,
+   "at_gate": 0.963,
+   "coverage": 0.739,
+   "critical": true,
+   "confused_with": "turn_left_ahead"
+  },
+  "ahead_or_right": {
+   "n": 101,
+   "top1": 0.832,
+   "at_gate": 0.949,
+   "coverage": 0.782,
+   "critical": true,
+   "confused_with": "cycle_track"
+  },
+  "barrier_ahead": {
+   "n": 105,
+   "top1": 0.61,
+   "at_gate": 0.976,
+   "coverage": 0.4,
+   "critical": false,
+   "confused_with": "railway_gated"
+  },
+  "bus_stop": {
+   "n": 109,
+   "top1": 0.936,
+   "at_gate": 0.99,
+   "coverage": 0.908,
+   "critical": false,
+   "confused_with": "one_way"
+  },
+  "cattle": {
+   "n": 111,
+   "top1": 0.685,
+   "at_gate": 0.948,
+   "coverage": 0.523,
+   "critical": false,
+   "confused_with": "y_junction"
+  },
+  "cross_road": {
+   "n": 110,
+   "top1": 0.564,
+   "at_gate": 0.915,
+   "coverage": 0.427,
+   "critical": false,
+   "confused_with": "slippery_road"
+  },
+  "crossbuck": {
+   "n": 114,
+   "top1": 0.904,
+   "at_gate": 0.987,
+   "coverage": 0.684,
+   "critical": false,
+   "confused_with": "keep_right"
+  },
+  "curve_left": {
+   "n": 125,
+   "top1": 0.6,
+   "at_gate": 0.932,
+   "coverage": 0.472,
+   "critical": false,
+   "confused_with": "hairpin_left"
+  },
+  "curve_right": {
+   "n": 110,
+   "top1": 0.609,
+   "at_gate": 0.964,
+   "coverage": 0.509,
+   "critical": false,
+   "confused_with": "hairpin_right"
+  },
+  "cycle_crossing": {
+   "n": 115,
+   "top1": 0.6,
+   "at_gate": 0.921,
+   "coverage": 0.33,
+   "critical": false,
+   "confused_with": "speed_breaker"
+  },
+  "cycle_track": {
+   "n": 122,
+   "top1": 0.951,
+   "at_gate": 0.991,
+   "coverage": 0.885,
+   "critical": false,
+   "confused_with": "ahead_or_right"
+  },
+  "dangerous_dip": {
+   "n": 106,
+   "top1": 0.632,
+   "at_gate": 0.872,
+   "coverage": 0.368,
+   "critical": false,
+   "confused_with": "rough_road"
+  },
+  "double_bend": {
+   "n": 117,
+   "top1": 0.496,
+   "at_gate": 0.857,
+   "coverage": 0.359,
+   "critical": false,
+   "confused_with": "hairpin_right"
+  },
+  "end_speed_limit": {
+   "n": 114,
+   "top1": 0.851,
+   "at_gate": 0.987,
+   "coverage": 0.658,
+   "critical": true,
+   "confused_with": "crossbuck"
+  },
+  "falling_rocks": {
+   "n": 103,
+   "top1": 0.709,
+   "at_gate": 0.926,
+   "coverage": 0.524,
+   "critical": false,
+   "confused_with": "loose_gravel"
+  },
+  "first_aid": {
+   "n": 111,
+   "top1": 0.901,
+   "at_gate": 0.968,
+   "coverage": 0.847,
+   "critical": false,
+   "confused_with": "hospital"
+  },
+  "fuel_station": {
+   "n": 107,
+   "top1": 0.832,
+   "at_gate": 0.952,
+   "coverage": 0.785,
+   "critical": false,
+   "confused_with": "ahead_only"
+  },
+  "gap_in_median": {
+   "n": 111,
+   "top1": 0.568,
+   "at_gate": 0.861,
+   "coverage": 0.324,
+   "critical": false,
+   "confused_with": "narrow_road"
+  },
+  "give_way": {
+   "n": 109,
+   "top1": 0.927,
+   "at_gate": 1.0,
+   "coverage": 0.844,
+   "critical": true,
+   "confused_with": "crossbuck"
+  },
+  "hairpin_left": {
+   "n": 107,
+   "top1": 0.673,
+   "at_gate": 0.922,
+   "coverage": 0.477,
+   "critical": false,
+   "confused_with": "side_road_left"
+  },
+  "hairpin_right": {
+   "n": 112,
+   "top1": 0.732,
+   "at_gate": 0.937,
+   "coverage": 0.562,
+   "critical": false,
+   "confused_with": "merge_ahead"
+  },
+  "height_limit": {
+   "n": 108,
+   "top1": 0.843,
+   "at_gate": 1.0,
+   "coverage": 0.722,
+   "critical": false,
+   "confused_with": "weight_limit"
+  },
+  "hospital": {
+   "n": 109,
+   "top1": 0.872,
+   "at_gate": 0.936,
+   "coverage": 0.716,
+   "critical": false,
+   "confused_with": "parking"
+  },
+  "keep_left": {
+   "n": 121,
+   "top1": 0.901,
+   "at_gate": 0.979,
+   "coverage": 0.793,
+   "critical": true,
+   "confused_with": "turn_left_ahead"
+  },
+  "keep_right": {
+   "n": 106,
+   "top1": 0.896,
+   "at_gate": 0.966,
+   "coverage": 0.84,
+   "critical": true,
+   "confused_with": "cycle_track"
+  },
+  "loose_gravel": {
+   "n": 105,
+   "top1": 0.619,
+   "at_gate": 0.972,
+   "coverage": 0.343,
+   "critical": false,
+   "confused_with": "gap_in_median"
+  },
+  "men_at_work": {
+   "n": 115,
+   "top1": 0.67,
+   "at_gate": 0.92,
+   "coverage": 0.435,
+   "critical": false,
+   "confused_with": "curve_left"
+  },
+  "merge_ahead": {
+   "n": 110,
+   "top1": 0.627,
+   "at_gate": 0.953,
+   "coverage": 0.391,
+   "critical": false,
+   "confused_with": "curve_right"
+  },
+  "narrow_bridge": {
+   "n": 115,
+   "top1": 0.609,
+   "at_gate": 0.886,
+   "coverage": 0.383,
+   "critical": false,
+   "confused_with": "narrow_road"
+  },
+  "narrow_road": {
+   "n": 108,
+   "top1": 0.657,
+   "at_gate": 0.956,
+   "coverage": 0.417,
+   "critical": false,
+   "confused_with": "gap_in_median"
+  },
+  "no_cycles": {
+   "n": 119,
+   "top1": 0.597,
+   "at_gate": 0.863,
+   "coverage": 0.429,
+   "critical": false,
+   "confused_with": "no_horn"
+  },
+  "no_entry": {
+   "n": 112,
+   "top1": 0.812,
+   "at_gate": 0.941,
+   "coverage": 0.759,
+   "critical": true,
+   "confused_with": "stop"
+  },
+  "no_horn": {
+   "n": 109,
+   "top1": 0.798,
+   "at_gate": 0.986,
+   "coverage": 0.633,
+   "critical": false,
+   "confused_with": "no_pedestrians"
+  },
+  "no_left_turn": {
+   "n": 111,
+   "top1": 0.694,
+   "at_gate": 0.891,
+   "coverage": 0.414,
+   "critical": true,
+   "confused_with": "no_horn"
+  },
+  "no_overtaking": {
+   "n": 96,
+   "top1": 0.75,
+   "at_gate": 0.926,
+   "coverage": 0.562,
+   "critical": true,
+   "confused_with": "width_limit"
+  },
+  "no_parking": {
+   "n": 101,
+   "top1": 0.743,
+   "at_gate": 0.861,
+   "coverage": 0.713,
+   "critical": true,
+   "confused_with": "no_stopping"
+  },
+  "no_pedestrians": {
+   "n": 107,
+   "top1": 0.738,
+   "at_gate": 0.92,
+   "coverage": 0.467,
+   "critical": false,
+   "confused_with": "no_left_turn"
+  },
+  "no_right_turn": {
+   "n": 114,
+   "top1": 0.798,
+   "at_gate": 0.973,
+   "coverage": 0.64,
+   "critical": true,
+   "confused_with": "no_horn"
+  },
+  "no_stopping": {
+   "n": 112,
+   "top1": 0.723,
+   "at_gate": 0.926,
+   "coverage": 0.607,
+   "critical": true,
+   "confused_with": "no_parking"
+  },
+  "no_trucks": {
+   "n": 119,
+   "top1": 0.748,
+   "at_gate": 0.934,
+   "coverage": 0.639,
+   "critical": false,
+   "confused_with": "width_limit"
+  },
+  "no_u_turn": {
+   "n": 117,
+   "top1": 0.821,
+   "at_gate": 0.933,
+   "coverage": 0.769,
+   "critical": true,
+   "confused_with": "no_right_turn"
+  },
+  "one_way": {
+   "n": 105,
+   "top1": 0.905,
+   "at_gate": 0.977,
+   "coverage": 0.829,
+   "critical": true,
+   "confused_with": "nx_number_plate"
+  },
+  "parking": {
+   "n": 95,
+   "top1": 0.737,
+   "at_gate": 0.908,
+   "coverage": 0.684,
+   "critical": false,
+   "confused_with": "hospital"
+  },
+  "pedestrian_crossing": {
+   "n": 111,
+   "top1": 0.532,
+   "at_gate": 0.949,
+   "coverage": 0.351,
+   "critical": true,
+   "confused_with": "double_bend"
+  },
+  "pedestrian_only": {
+   "n": 123,
+   "top1": 0.846,
+   "at_gate": 0.963,
+   "coverage": 0.667,
+   "critical": false,
+   "confused_with": "ahead_only"
+  },
+  "pedestrian_subway": {
+   "n": 122,
+   "top1": 0.566,
+   "at_gate": 0.883,
+   "coverage": 0.492,
+   "critical": false,
+   "confused_with": "cycle_crossing"
+  },
+  "priority_road": {
+   "n": 110,
+   "top1": 0.9,
+   "at_gate": 0.988,
+   "coverage": 0.745,
+   "critical": false,
+   "confused_with": "crossbuck"
+  },
+  "railway_gated": {
+   "n": 121,
+   "top1": 0.694,
+   "at_gate": 0.984,
+   "coverage": 0.521,
+   "critical": true,
+   "confused_with": "barrier_ahead"
+  },
+  "railway_ungated": {
+   "n": 103,
+   "top1": 0.748,
+   "at_gate": 0.951,
+   "coverage": 0.592,
+   "critical": true,
+   "confused_with": "cattle"
+  },
+  "rough_road": {
+   "n": 105,
+   "top1": 0.457,
+   "at_gate": 0.647,
+   "coverage": 0.324,
+   "critical": false,
+   "confused_with": "dangerous_dip"
+  },
+  "roundabout_ahead": {
+   "n": 109,
+   "top1": 0.615,
+   "at_gate": 0.944,
+   "coverage": 0.33,
+   "critical": false,
+   "confused_with": "y_junction"
+  },
+  "roundabout_mandatory": {
+   "n": 114,
+   "top1": 0.921,
+   "at_gate": 0.99,
+   "coverage": 0.877,
+   "critical": false,
+   "confused_with": "no_stopping"
+  },
+  "school_ahead": {
+   "n": 108,
+   "top1": 0.602,
+   "at_gate": 0.971,
+   "coverage": 0.324,
+   "critical": true,
+   "confused_with": "gap_in_median"
+  },
+  "side_road_left": {
+   "n": 112,
+   "top1": 0.518,
+   "at_gate": 0.878,
+   "coverage": 0.366,
+   "critical": false,
+   "confused_with": "cross_road"
+  },
+  "side_road_right": {
+   "n": 117,
+   "top1": 0.573,
+   "at_gate": 0.837,
+   "coverage": 0.419,
+   "critical": false,
+   "confused_with": "merge_ahead"
+  },
+  "slippery_road": {
+   "n": 112,
+   "top1": 0.482,
+   "at_gate": 0.919,
+   "coverage": 0.33,
+   "critical": false,
+   "confused_with": "cycle_crossing"
+  },
+  "speed_breaker": {
+   "n": 114,
+   "top1": 0.544,
+   "at_gate": 0.763,
+   "coverage": 0.333,
+   "critical": false,
+   "confused_with": "rough_road"
+  },
+  "speed_limit": {
+   "n": 102,
+   "top1": 0.667,
+   "at_gate": 0.907,
+   "coverage": 0.422,
+   "critical": true,
+   "confused_with": "weight_limit"
+  },
+  "steep_ascent": {
+   "n": 114,
+   "top1": 0.816,
+   "at_gate": 0.974,
+   "coverage": 0.675,
+   "critical": false,
+   "confused_with": "barrier_ahead"
+  },
+  "steep_descent": {
+   "n": 113,
+   "top1": 0.726,
+   "at_gate": 0.97,
+   "coverage": 0.593,
+   "critical": false,
+   "confused_with": "falling_rocks"
+  },
+  "stop": {
+   "n": 110,
+   "top1": 0.909,
+   "at_gate": 0.977,
+   "coverage": 0.8,
+   "critical": true,
+   "confused_with": "no_entry"
+  },
+  "stop_ahead": {
+   "n": 116,
+   "top1": 0.707,
+   "at_gate": 1.0,
+   "coverage": 0.526,
+   "critical": false,
+   "confused_with": "men_at_work"
+  },
+  "t_junction": {
+   "n": 110,
+   "top1": 0.518,
+   "at_gate": 0.872,
+   "coverage": 0.427,
+   "critical": false,
+   "confused_with": "cattle"
+  },
+  "traffic_signal_ahead": {
+   "n": 115,
+   "top1": 0.687,
+   "at_gate": 1.0,
+   "coverage": 0.496,
+   "critical": true,
+   "confused_with": "hairpin_left"
+  },
+  "turn_left_ahead": {
+   "n": 112,
+   "top1": 0.866,
+   "at_gate": 0.966,
+   "coverage": 0.786,
+   "critical": true,
+   "confused_with": "ahead_only"
+  },
+  "turn_right_ahead": {
+   "n": 108,
+   "top1": 0.88,
+   "at_gate": 0.964,
+   "coverage": 0.778,
+   "critical": true,
+   "confused_with": "ahead_or_right"
+  },
+  "two_way_traffic": {
+   "n": 111,
+   "top1": 0.405,
+   "at_gate": 0.885,
+   "coverage": 0.234,
+   "critical": false,
+   "confused_with": "school_ahead"
+  },
+  "weight_limit": {
+   "n": 107,
+   "top1": 0.654,
+   "at_gate": 0.837,
+   "coverage": 0.402,
+   "critical": false,
+   "confused_with": "speed_limit"
+  },
+  "width_limit": {
+   "n": 113,
+   "top1": 0.699,
+   "at_gate": 0.942,
+   "coverage": 0.46,
+   "critical": false,
+   "confused_with": "weight_limit"
+  },
+  "wrong_way": {
+   "n": 115,
+   "top1": 0.948,
+   "at_gate": 1.0,
+   "coverage": 0.922,
+   "critical": true,
+   "confused_with": "no_entry"
+  },
+  "y_junction": {
+   "n": 116,
+   "top1": 0.56,
+   "at_gate": 0.923,
+   "coverage": 0.448,
+   "critical": false,
+   "confused_with": "hairpin_left"
+  }
+ }
+}

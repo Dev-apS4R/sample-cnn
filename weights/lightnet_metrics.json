@@ -1,0 +1,21 @@
+{
+  "acc": 0.8933,
+  "colour_acc": 0.987,
+  "false_light_rate": 0.0031,
+  "at0.6": {
+    "kept": 0.867,
+    "colour_acc": 0.9949,
+    "false_light": 0.0005
+  },
+  "at0.8": {
+    "kept": 0.753,
+    "colour_acc": 0.9989,
+    "false_light": 0.0
+  },
+  "at0.9": {
+    "kept": 0.713,
+    "colour_acc": 0.9997,
+    "false_light": 0.0
+  },
+  "red_green_confusion": 0.0005
+}

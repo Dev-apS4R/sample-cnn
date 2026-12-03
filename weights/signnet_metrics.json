@@ -1,0 +1,129 @@
+{
+  "n_val": 18775,
+  "top1_signs": 0.7153183885640026,
+  "top1_all": 0.7381091877496672,
+  "signness_acc": 0.9948335552596538,
+  "neg_kept_quiet": 0.9956676466037444,
+  "region_acc": 0.7135315139701105,
+  "fp_rate@0.5": 0.0006189076280365155,
+  "recall@0.5": 0.6035575048732943,
+  "fp_rate@0.6": 0.0004641807210273867,
+  "recall@0.6": 0.5569363222871995,
+  "fp_rate@0.7": 0.00015472690700912888,
+  "recall@0.7": 0.49821312540610785,
+  "fp_rate@0.8": 0.0,
+  "recall@0.8": 0.42665692007797273,
+  "fp_rate@0.9": 0.0,
+  "recall@0.9": 0.31513970110461337,
+  "by_size": {
+    "0-24px": [
+      2640,
+      0.599
+    ],
+    "24-36px": [
+      2238,
+      0.716
+    ],
+    "36-56px": [
+      2512,
+      0.738
+    ],
+    "56-90px": [
+      2630,
+      0.76
+    ],
+    "90-999px": [
+      2292,
+      0.773
+    ]
+  },
+  "worst": [
+    [
+      0.374,
+      "two_way_traffic",
+      "school_ahead",
+      171
+    ],
+    [
+      0.45,
+      "rough_road",
+      "dangerous_dip",
+      171
+    ],
+    [
+      0.503,
+      "pedestrian_crossing",
+      "double_bend",
+      171
+    ],
+    [
+      0.503,
+      "slippery_road",
+      "pedestrian_subway",
+      171
+    ],
+    [
+      0.503,
+      "speed_breaker",
+      "rough_road",
+      171
+    ],
+    [
+      0.538,
+      "cross_road",
+      "t_junction",
+      171
+    ],
+    [
+      0.544,
+      "double_bend",
+      "hairpin_right",
+      171
+    ],
+    [
+      0.544,
+      "gap_in_median",
+      "narrow_road",
+      171
+    ],
+    [
+      0.544,
+      "side_road_right",
+      "merge_ahead",
+      171
+    ],
+    [
+      0.55,
+      "roundabout_ahead",
+      "priority_road",
+      171
+    ],
+    [
+      0.55,
+      "school_ahead",
+      "two_way_traffic",
+      171
+    ],
+    [
+      0.561,
+      "side_road_left",
+      "hairpin_left",
+      171
+    ],
+    [
+      0.573,
+      "cycle_crossing",
+      "speed_breaker",
+      171
+    ],
+    [
+      0.579,
+      "curve_left",
+      "hairpin_left",
+      171
+    ]
+  ],
+  "novelty_thr": 0.1213,
+  "novelty_keeps_signs": 0.95,
+  "novelty_keeps_neg": 0.9989
+}
