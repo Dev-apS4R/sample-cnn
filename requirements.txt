@@ -1,0 +1,10 @@
+# To RUN the detector and the console
+numpy>=1.24
+opencv-python>=4.8
+
+# Optional. Pure numpy works without it; with it the networks run about
+# five times faster on a CPU, which matters on an older laptop.
+onnxruntime>=1.16
+
+# Only needed to TRAIN or FINE-TUNE. Not needed to run.
+# torch>=2.0
