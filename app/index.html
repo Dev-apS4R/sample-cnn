@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeoVision Console</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230d0e11%27/%3E%3Ccircle cx=%278%27 cy=%278%27 r=%274.5%27 fill=%27none%27 stroke=%27%234d9fff%27 stroke-width=%272%27/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0d0e11; --panel:#15171c; --panel2:#1b1e24; --line:#262a32;
+  --txt:#c9ced7; --dim:#7b828f; --bright:#eef1f6;
+  --accent:#4d9fff; --crit:#ff5c52; --major:#ff9f36; --minor:#ffd44a;
+  --adv:#7f8a9c; --ok:#3fc27a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg); color:var(--txt); font:13px/1.5 ui-sans-serif,
+  -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  display:flex; flex-direction:column; overflow:hidden;
+}
+button,select,input{font:inherit;color:inherit}
+button{
+  background:var(--panel2); border:1px solid var(--line); color:var(--txt);
+  padding:6px 13px; border-radius:6px; cursor:pointer;
+}
+button:hover:not(:disabled){background:#242933; border-color:#39404d}
+button:disabled{opacity:.42; cursor:default}
+button.primary{background:var(--accent); border-color:var(--accent); color:#06121f; font-weight:600}
+button.primary:hover:not(:disabled){background:#63adff}
+select,input[type=text],input[type=number]{
+  background:var(--panel2); border:1px solid var(--line); padding:6px 9px;
+  border-radius:6px; outline:none;
+}
+select:focus,input:focus{border-color:#3c4756}
+
+header{
+  display:flex; align-items:center; gap:12px; padding:10px 14px;
+  background:var(--panel); border-bottom:1px solid var(--line); flex:0 0 auto;
+}
+.brand{font-weight:650; color:var(--bright); letter-spacing:.3px}
+.brand span{color:var(--accent)}
+.grow{flex:1}
+.muted{color:var(--dim)}
+.small{font-size:12px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+main{flex:1; display:grid; grid-template-columns:1fr 374px; min-height:0}
+.left{display:flex; flex-direction:column; min-width:0; min-height:0}
+.right{
+  border-left:1px solid var(--line); background:var(--panel);
+  overflow-y:auto; min-height:0;
+}
+
+.stage{
+  position:relative; background:#000; flex:1; min-height:0;
+  display:flex; align-items:center; justify-content:center;
+}
+video{max-width:100%; max-height:100%; display:block}
+canvas#ov{position:absolute; pointer-events:none}
+.empty{color:var(--dim); text-align:center; padding:28px; max-width:460px}
+.empty h2{color:var(--bright); font-size:15px; font-weight:600; margin:0 0 8px}
+
+.transport{
+  display:flex; align-items:center; gap:10px; padding:8px 12px;
+  background:var(--panel); border-top:1px solid var(--line); flex:0 0 auto;
+}
+.tl{
+  position:relative; height:34px; flex:1; background:var(--panel2);
+  border:1px solid var(--line); border-radius:5px; cursor:pointer;
+  overflow:hidden;
+}
+.tl .span{position:absolute; top:0; height:9px; opacity:.85}
+.tl .mk{position:absolute; width:2px; top:10px; height:14px; border-radius:1px}
+.tl .ev{position:absolute; bottom:0; height:9px; border-radius:1px; opacity:.8}
+.tl .cur{position:absolute; top:0; bottom:0; width:2px; background:var(--bright)}
+.tl .lbl{position:absolute; left:5px; bottom:10px; font-size:10px; color:var(--dim)}
+
+.tabs{display:flex; gap:2px; padding:0 12px; background:var(--panel);
+      border-top:1px solid var(--line); flex:0 0 auto}
+.tab{padding:7px 13px; cursor:pointer; color:var(--dim); font-size:12px;
+     border-bottom:2px solid transparent}
+.tab.on{color:var(--bright); border-bottom-color:var(--accent)}
+.sheet{height:196px; overflow-y:auto; background:var(--bg);
+       border-top:1px solid var(--line); flex:0 0 auto}
+table{width:100%; border-collapse:collapse; font-size:12px}
+th{text-align:left; color:var(--dim); font-weight:500; padding:6px 12px;
+   position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--line)}
+td{padding:5px 12px; border-bottom:1px solid #1a1d23}
+tr.clk{cursor:pointer}
+tr.clk:hover{background:var(--panel2)}
+
+.card{padding:13px 14px; border-bottom:1px solid var(--line)}
+.verdict{display:flex; align-items:baseline; gap:10px}
+.score{font-size:30px; font-weight:700; color:var(--bright); line-height:1}
+.pill{padding:2px 9px; border-radius:11px; font-size:11px; font-weight:650}
+.pill.pass{background:rgba(63,194,122,.16); color:var(--ok)}
+.pill.fail{background:rgba(255,92,82,.16); color:var(--crit)}
+.bars{margin-top:10px}
+.bar{display:flex; align-items:center; gap:8px; margin:3px 0; font-size:11px}
+.bar .nm{flex:1; color:var(--dim); white-space:nowrap; overflow:hidden;
+         text-overflow:ellipsis}
+.bar .tr{width:68px; height:5px; background:#23272f; border-radius:3px; overflow:hidden}
+.bar .fl{height:100%; background:var(--ok)}
+.bar .fl.part{background:var(--major)}
+
+.find{padding:10px 14px; border-bottom:1px solid var(--line); cursor:pointer;
+      border-left:3px solid transparent}
+.find:hover{background:var(--panel2)}
+.find .hd{display:flex; gap:8px; align-items:baseline}
+.find .t{font-size:11px; color:var(--dim)}
+.find .ti{font-weight:600; color:var(--bright); font-size:12.5px}
+.find .de{color:var(--txt); font-size:12px; margin-top:3px}
+.find .te{color:var(--dim); font-size:11.5px; margin-top:5px;
+          border-left:2px solid var(--line); padding-left:8px}
+.find.critical{border-left-color:var(--crit)}
+.find.major{border-left-color:var(--major)}
+.find.minor{border-left-color:var(--minor)}
+.find.advisory{border-left-color:var(--adv)}
+.find.okn{border-left-color:var(--ok)}
+.find.unj{border-left-color:#4a5near}
+.sev{font-size:10px; text-transform:uppercase; letter-spacing:.5px;
+     padding:1px 6px; border-radius:3px; font-weight:650}
+.sev.critical{background:rgba(255,92,82,.17); color:var(--crit)}
+.sev.major{background:rgba(255,159,54,.17); color:var(--major)}
+.sev.minor{background:rgba(255,212,74,.15); color:var(--minor)}
+.sev.advisory{background:rgba(127,138,156,.17); color:var(--adv)}
+.sev.ok{background:rgba(63,194,122,.15); color:var(--ok)}
+
+.prog{height:3px; background:var(--panel2); flex:0 0 auto}
+.prog .in{height:100%; width:0; background:var(--accent); transition:width .25s}
+#drop{position:fixed; inset:0; background:rgba(13,14,17,.93); display:none;
+      align-items:center; justify-content:center; z-index:50;
+      border:2px dashed var(--accent); color:var(--bright); font-size:16px}
+#drop.on{display:flex}
+details.cfg{background:var(--panel); border-bottom:1px solid var(--line)}
+details.cfg summary{padding:8px 14px; cursor:pointer; color:var(--dim);
+                    font-size:12px; user-select:none}
+.cfgrid{display:grid; grid-template-columns:repeat(2,1fr); gap:9px;
+        padding:0 14px 13px}
+.cfgrid label{display:flex; flex-direction:column; gap:3px; font-size:11px;
+              color:var(--dim)}
+.hint{padding:0 14px 12px; color:var(--dim); font-size:11px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Neo<span>Vision</span></div>
+  <select id="file" title="video"></select>
+  <button id="go" class="primary">Analyse</button>
+  <button id="pick">Add video…</button>
+  <input type="file" id="fin" accept="video/*" style="display:none">
+  <div class="grow"></div>
+  <div id="status" class="muted small mono"></div>
+</header>
+<div class="prog"><div class="in" id="pbar"></div></div>
+
+<details class="cfg">
+  <summary>Settings</summary>
+  <div class="cfgrid">
+    <label>Frame step<input type="number" id="stride" value="2" min="1" max="10"></label>
+    <label>Confidence<input type="number" id="conf" value="0.62" min="0.3" max="0.99" step="0.01"></label>
+    <label>Camera field of view (deg)<input type="number" id="hfov" value="95" min="40" max="160"></label>
+    <label>Drive side
+      <select id="side"><option value="left">Left (India, UK)</option>
+      <option value="right">Right (EU, US)</option></select></label>
+    <label>Known speed (km/h) <span class="muted">optional</span>
+      <input type="number" id="skmh" placeholder="e.g. 40"></label>
+    <label>…at time (s)<input type="number" id="sat" placeholder="e.g. 12.5"></label>
+    <label>Limit to first N seconds<input type="number" id="secs" placeholder="whole clip"></label>
+    <label>Learned detector
+      <select id="det"><option value="1">On (real roads + game)</option>
+      <option value="0">Off (colour proposals only)</option></select></label>
+    <label>Detector sensitivity<input type="number" id="dthr" value="0.30" min="0.1" max="0.9" step="0.05"></label>
+  </div>
+  <div class="hint">Speed is measured relative to the scene. Give one known
+  speed and the moment it was true, and limits become enforceable; leave it
+  blank and posted limits are reported but not judged.</div>
+</details>
+
+<main>
+  <div class="left">
+    <div class="stage" id="stage">
+      <div class="empty" id="empty">
+        <h2>No clip loaded</h2>
+        Drop a dash-cam video anywhere on this window, or use <b>Add video…</b>,
+        then press <b>Analyse</b>. Signs, traffic lights and turns are read
+        from the footage and checked against each other.
+      </div>
+      <video id="vid" controls preload="metadata" style="display:none"></video>
+      <canvas id="ov"></canvas>
+    </div>
+    <div class="transport">
+      <button id="pp">Play</button>
+      <div class="tl" id="tl"><div class="cur" id="cur"></div></div>
+      <div class="mono small muted" id="clock" style="min-width:92px;text-align:right">0.0 / 0.0 s</div>
+    </div>
+    <div class="tabs" id="tabs">
+      <div class="tab on" data-t="signs">Signs</div>
+      <div class="tab" data-t="lights">Traffic lights</div>
+      <div class="tab" data-t="ego">Manoeuvres</div>
+      <div class="tab" data-t="scene">Scene</div>
+      <div class="tab" data-t="drive">Driving</div>
+      <div class="tab" data-t="run">Run</div>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </div>
+
+  <div class="right" id="right">
+    <div class="card"><div class="muted small">Analyse a clip to see a verdict.</div></div>
+  </div>
+</main>
+
+<div id="drop">Drop the video to load it</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const vid = $("#vid"), ov = $("#ov"), ctx = ov.getContext("2d");
+let DATA = null, FILE = null, TAB = "signs", POLL = null, DRIVE = null, SCENE = null;
+
+const SEV = {critical:"--crit", major:"--major", minor:"--minor", advisory:"--adv"};
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = t => (t==null? "-" : (+t).toFixed(1)+"s");
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pretty = s => String(s||"").replace(/_/g," ");
+
+// ---------------------------------------------------------------- files
+async function refreshFiles(keep){
+  const r = await fetch("/api/files"); const j = await r.json();
+  const sel = $("#file"); sel.innerHTML = "";
+  if(!j.files.length){
+    const o = document.createElement("option");
+    o.textContent = "— no videos —"; o.value = ""; sel.appendChild(o);
+  }
+  for(const f of j.files){
+    const o = document.createElement("option");
+    o.value = f.name;
+    o.textContent = f.name + (f.analysed ? `   ·  ${f.score}%  ${f.passed?"pass":"fail"}` : "   ·  not analysed");
+    sel.appendChild(o);
+  }
+  if(keep) sel.value = keep;
+  return j.files;
+}
+
+async function openFile(name){
+  if(!name) return;
+  FILE = name;
+  vid.style.display = "block"; $("#empty").style.display = "none";
+  vid.src = "/media?file=" + encodeURIComponent(name);
+  DATA = null; render();
+  fetch("/api/playable?file=" + encodeURIComponent(name))
+    .then(r => r.json())
+    .then(j => { if(j.note) status(j.note);
+                 else if(j.converted) status("preview converted from " + j.codec); })
+    .catch(()=>{});
+  try{
+    const r = await fetch("/api/result?file=" + encodeURIComponent(name));
+    if(r.ok){ DATA = await r.json(); }
+  }catch(e){}
+  render();
+  loadDrive();
+  loadScene();
+}
+
+// -------------------------------------------------------------- analyse
+async function analyse(){
+  if(!FILE){ status("choose a video first"); return; }
+  const body = {
+    file: FILE,
+    stride: +$("#stride").value || 2,
+    conf: +$("#conf").value || 0.62,
+    hfov: +$("#hfov").value || 95,
+    side: $("#side").value,
+  };
+  if($("#skmh").value && $("#sat").value !== ""){
+    body.speed_kmh = +$("#skmh").value; body.speed_at = +$("#sat").value;
+  }
+  if($("#secs").value) body.seconds = +$("#secs").value;
+  body.detector = $("#det").value === "1";
+  body.spot_thr = +$("#dthr").value || 0.30;
+  $("#go").disabled = true;
+  const r = await fetch("/api/analyse",{method:"POST",body:JSON.stringify(body)});
+  const j = await r.json();
+  if(j.error){ status("error: "+j.error); $("#go").disabled=false; return; }
+  clearInterval(POLL);
+  POLL = setInterval(()=>poll(j.id), 700);
+}
+
+async function poll(id){
+  const r = await fetch("/api/progress?id="+id); const j = await r.json();
+  $("#pbar").style.width = Math.round((j.frac||0)*100)+"%";
+  status(j.msg || "");
+  if(j.done){
+    clearInterval(POLL); POLL=null; $("#go").disabled=false;
+    $("#pbar").style.width = "0%";
+    if(j.error){ status("failed: "+j.error); return; }
+    status("done");
+    await refreshFiles(FILE);
+    await openFile(FILE);
+  }
+}
+function status(s){ $("#status").textContent = s; }
+
+// --------------------------------------------------------------- render
+function render(){
+  renderRight(); renderSheet(); renderTimeline(); resizeOverlay();
+}
+
+function renderRight(){
+  const R = $("#right");
+  if(!DATA){ R.innerHTML = `<div class="card"><div class="muted small">
+    ${FILE? "This clip has not been analysed yet." : "Load a clip to begin."}
+    </div></div>`; return; }
+  const rep = DATA.report;
+  let h = "";
+  h += `<div class="card">
+    <div class="verdict">
+      <div class="score">${rep.percent}%</div>
+      <div class="pill ${rep.passed?"pass":"fail"}">${rep.passed?"PASS":"FAIL"}</div>
+      <div class="grow"></div>
+      <div class="muted small mono">${rep.score}/${rep.max}</div>
+    </div>`;
+  if(rep.immediate_failures.length){
+    h += `<div class="small" style="color:var(--crit);margin-top:7px">
+      Immediate failure — ${rep.immediate_failures.map(esc).join("; ")}</div>`;
+  }
+  h += `<div class="bars">`;
+  for(const e of rep.elements){
+    const pc = e.max? Math.round(100*e.marks/e.max):100;
+    h += `<div class="bar"><div class="nm">${esc(e.name)}</div>
+      <div class="tr"><div class="fl ${pc<100?"part":""}" style="width:${pc}%"></div></div>
+      <div class="mono" style="width:36px;text-align:right">${e.marks}/${e.max}</div></div>`;
+  }
+  h += `</div></div>`;
+
+  const F = rep.findings||[];
+  h += `<div class="card"><b style="color:var(--bright)">Findings</b>
+        <span class="muted small"> ${F.length}</span></div>`;
+  if(!F.length) h += `<div class="card"><span class="muted small">No faults detected.</span></div>`;
+  for(const f of F){
+    h += `<div class="find ${f.severity}" data-seek="${f.t}">
+      <div class="hd"><span class="sev ${f.severity}">${f.severity}</span>
+        <span class="ti">${esc(f.title)}</span>
+        <div class="grow"></div><span class="t mono">${fmt(f.t)}</span></div>
+      <div class="de">${esc(f.detail)}</div>
+      <div class="te">${esc(f.teach)}</div></div>`;
+  }
+  if((rep.not_judged||[]).length){
+    h += `<div class="card"><b style="color:var(--bright)">Not judged</b></div>`;
+    for(const u of rep.not_judged){
+      h += `<div class="find advisory" data-seek="${u.t}">
+        <div class="hd"><span class="sev advisory">unjudged</span>
+        <div class="grow"></div><span class="t mono">${fmt(u.t)}</span></div>
+        <div class="de">${esc(u.text)}</div></div>`;
+    }
+  }
+  if((rep.good||[]).length){
+    h += `<div class="card"><b style="color:var(--bright)">Done well</b></div>`;
+    for(const g of rep.good){
+      h += `<div class="find okn" data-seek="${g.t}">
+        <div class="hd"><span class="sev ok">ok</span>
+        <div class="grow"></div><span class="t mono">${fmt(g.t)}</span></div>
+        <div class="de">${esc(g.text)}</div></div>`;
+    }
+  }
+  R.innerHTML = h;
+  R.querySelectorAll("[data-seek]").forEach(el =>
+    el.addEventListener("click", () => seek(+el.dataset.seek)));
+}
+
+async function loadScene(){
+  SCENE = null;
+  if(!FILE) return;
+  try{
+    const r = await fetch("/api/scene?file="+encodeURIComponent(FILE));
+    if(r.ok) SCENE = await r.json();
+  }catch(e){}
+  if(TAB === "scene") renderSheet();
+}
+
+async function runScene(){
+  if(!FILE){ status("no clip loaded"); return; }
+  const opts = {
+    file: FILE,
+    profile: ($("#scprof")||{}).value || "balanced",
+    signs:   ($("#m_signs")||{}).checked !== false,
+    lane:    ($("#m_lane")||{}).checked !== false,
+    seg:     ($("#m_seg")||{}).checked !== false,
+    objects: ($("#m_obj")||{}).checked === true,
+    semantic:($("#m_sem")||{}).checked === true,
+    depth:   ($("#m_dep")||{}).checked === true,
+    ground:  ($("#m_gp") ||{}).checked !== false,
+    tracking:($("#m_trk")||{}).checked !== false,
+    seconds: parseFloat(($("#scsec")||{}).value || "20") || null
+  };
+  const b = $("#scbtn"); if(b){ b.disabled = true; b.textContent = "running…"; }
+  const r = await fetch("/api/scene", {method:"POST",
+    headers:{"Content-Type":"application/json"}, body: JSON.stringify(opts)});
+  const j = await r.json();
+  if(j.error){ status("scene failed: "+j.error); if(b){b.disabled=false;b.textContent="Run";} return; }
+  const tick = async () => {
+    const p = await (await fetch("/api/progress?id="+j.id)).json();
+    status("scene: "+(p.msg||"")+" "+Math.round((p.frac||0)*100)+"%");
+    if(p.done){
+      if(b){ b.disabled=false; b.textContent="Run"; }
+      if(p.error) status("scene failed: "+p.error);
+      else { status("scene analysis done"); await loadScene(); }
+      return;
+    }
+    setTimeout(tick, 800);
+  };
+  tick();
+}
+
+function sceneAt(t){
+  if(!SCENE || !SCENE.frames.length) return null;
+  const F = SCENE.frames;
+  let lo=0, hi=F.length-1;
+  while(lo<hi){ const m=(lo+hi)>>1; if(F[m].t < t) lo=m+1; else hi=m; }
+  return F[Math.max(0,lo-1)];
+}
+
+function esc(x){ return String(x).replace(/[<>&]/g, c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c])); }
+
+function paintScene(){
+  const n = $("#scnow"); if(!n || !SCENE) return;
+  const f = sceneAt(vid.currentTime||0); if(!f) return;
+  const r = f.road||{};
+  let h = `<div class="mono small" style="color:var(--dim)">t=${f.t.toFixed(2)}s &nbsp; frame ${f.frame} &nbsp; view <b style="color:var(--bright)">${esc(f.camera_view)}</b></div>`;
+  h += `<div style="margin-top:6px"><b>road</b> `;
+  if(r.lane_offset_m !== undefined){
+    h += `offset ${r.lane_offset_m} m &nbsp; heading ${r.heading_error_deg}&deg; &nbsp; lane conf ${r.lane_confidence}`;
+  } else if(r.lane_geometry){
+    h += `<span style="color:var(--dim)">${esc(r.lane_geometry)}</span>`;
+  }
+  if(r.drivable_fraction !== undefined)
+    h += ` &nbsp;|&nbsp; drivable ${(r.drivable_fraction*100).toFixed(0)}% &nbsp; markings ${(r.marking_fraction*100).toFixed(1)}%`;
+  h += `</div>`;
+  const sg = f.traffic_signs||[], lt = f.traffic_lights||[], ob = f.objects||[];
+  h += `<div style="margin-top:6px"><b>signs</b> ${sg.length} &nbsp; <b>lights</b> ${lt.length} &nbsp; <b>objects</b> ${ob.length}`;
+  if(!ob.length) h += ` <span style="color:var(--dim)">(no detector weights)</span>`;
+  h += `</div>`;
+  sg.slice(0,4).forEach(d=>{
+    const e = d.extra||{};
+    const tx = e.taxonomy ? ` <span style="color:#8fd3ff">[${esc(e.taxonomy.meaning)}]</span>` : "";
+    const rg = (e.range_m!==undefined) ? ` <span style="color:#9f9">~${e.range_m} m</span>` : "";
+    const w = e.why ? ` <span style="color:var(--dim)">${esc(e.why)}</span>` : "";
+    h += `<div class="small" style="margin-left:10px">· ${esc(d.label)} ${d.conf.toFixed(2)}${tx}${rg}${d.track_id?` id ${d.track_id}`:""}${w}</div>`;
+  });
+  if(r.semantic){
+    const top = Object.entries(r.semantic).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    h += `<div class="small" style="margin-top:6px"><b>semantic</b> `
+      + top.map(([k,v])=>`${esc(k)} ${(v*100).toFixed(0)}%`).join(" &nbsp; ") + `</div>`;
+  }
+  if(f.disagreements && f.disagreements.length){
+    h += `<div style="margin-top:6px;color:#ffcc66"><b>disagreement</b></div>`;
+    f.disagreements.forEach(d=>{
+      h += `<div class="small" style="margin-left:10px;color:#ffcc66">· ${esc(d.about)}: ${esc(d.drivenet)} vs ${esc(d.segnet)}</div>`;
+    });
+  }
+  const eg = f.ego||{};
+  if(eg.ground_plane){
+    const g = eg.ground_plane;
+    h += g.skipped
+      ? `<div class="small" style="margin-top:6px;color:var(--dim)">ground-plane range ${esc(g.skipped)}</div>`
+      : `<div class="small" style="margin-top:6px"><b>ground plane</b> horizon row ${g.horizon_row} · ${esc(g.pitch_source)} · metres</div>`;
+  }
+  if(eg.relative_depth){
+    const c = eg.relative_depth.calibration;
+    h += `<div class="small" style="color:#ffcc66">relative depth only — ${esc(eg.relative_depth.note)}`
+      + (c ? ` <span style="color:var(--dim)">(fit r2 ${c.r2}, ${c.usable?"usable":"NOT usable"})</span>` : "") + `</div>`;
+  }
+  const tm = f.timings_ms||{};
+  const keys = Object.keys(tm);
+  if(keys.length) h += `<div class="small" style="margin-top:6px;color:var(--dim)">`
+    + keys.map(k=>`${k} ${tm[k]}ms`).join(" &nbsp; ") + `</div>`;
+  n.innerHTML = h;
+}
+
+async function loadDrive(){
+  DRIVE = null;
+  if(!FILE) return;
+  try{
+    const r = await fetch("/api/drive?file="+encodeURIComponent(FILE));
+    if(r.ok) DRIVE = await r.json();
+  }catch(e){}
+  if(TAB === "drive") renderSheet();
+}
+
+async function runDrive(){
+  if(!FILE){ status("no clip loaded"); return; }
+  const btn = $("#drvbtn"); if(btn){ btn.disabled = true; btn.textContent = "running…"; }
+  const r = await fetch("/api/drive", {method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({file: FILE, stride: 2})});
+  const j = await r.json();
+  if(j.error){ status("drive failed: "+j.error); return; }
+  const tick = async () => {
+    const p = await (await fetch("/api/progress?id="+j.id)).json();
+    status("driving model: "+(p.msg||"")+" "+Math.round((p.frac||0)*100)+"%");
+    if(p.done){
+      if(p.error) status("drive failed: "+p.error);
+      else { status("driving model done"); await loadDrive(); }
+      return;
+    }
+    setTimeout(tick, 700);
+  };
+  tick();
+}
+
+function driveAt(t){
+  if(!DRIVE || !DRIVE.rows.length) return null;
+  const R = DRIVE.rows;
+  let lo = 0, hi = R.length - 1;
+  while(lo < hi){ const m = (lo+hi)>>1; if(R[m].t < t) lo = m+1; else hi = m; }
+  return R[Math.max(0, lo-1)];
+}
+
+function drawDrive(cv, key, lab, lo, hi, col){
+  const W = cv.width = cv.clientWidth * 2, H = cv.height = 120;
+  const c = cv.getContext("2d");
+  c.fillStyle = cssv("--panel2"); c.fillRect(0,0,W,H);
+  if(!DRIVE || !DRIVE.rows.length) return;
+  const R = DRIVE.rows, T = R[R.length-1].t || 1;
+  const x = t => t / T * W, y = v => H - (v - lo)/(hi - lo) * H;
+  // zero line
+  c.strokeStyle = cssv("--line"); c.lineWidth = 2; c.beginPath();
+  c.moveTo(0, y(0)); c.lineTo(W, y(0)); c.stroke();
+  c.strokeStyle = col; c.lineWidth = 2; c.beginPath();
+  R.forEach((r,i) => { const X = x(r.t), Y = y(Math.max(lo, Math.min(hi, r[key])));
+    i ? c.lineTo(X,Y) : c.moveTo(X,Y); });
+  c.stroke();
+  // playhead
+  const t = vid.currentTime || 0;
+  c.strokeStyle = cssv("--bright"); c.lineWidth = 2;
+  c.beginPath(); c.moveTo(x(t), 0); c.lineTo(x(t), H); c.stroke();
+  c.fillStyle = cssv("--dim"); c.font = "20px ui-monospace, monospace";
+  c.fillText(lab, 8, 24);
+}
+
+function paintDrive(){
+  const a = $("#dcv1"), b = $("#dcv2");
+  if(a) drawDrive(a, "e", "lane offset  m", -2.6, 2.6, cssv("--accent"));
+  if(b) drawDrive(b, "steer", "steering command  deg", -35, 35, "#6ee7a8");
+  const r = driveAt(vid.currentTime || 0), n = $("#dnow");
+  if(n && r){
+    n.innerHTML = `<span class="mono">offset</span> ${r.e.toFixed(2)} m &nbsp;
+      <span class="mono">heading</span> ${(r.psi*57.3).toFixed(1)}&deg; &nbsp;
+      <span class="mono">steer</span> ${r.steer.toFixed(1)}&deg; &nbsp;
+      <span class="mono">suggested</span> ${r.v.toFixed(0)} km/h &nbsp;
+      <span class="mono">lane seen</span> ${(r.lane*100).toFixed(0)}%` +
+      (r.slot > 0.6 ? ` &nbsp; <b style="color:#6ee7a8">bay ${r.sx.toFixed(1)} m across, ${r.sy.toFixed(1)} m ahead</b>` : "");
+  }
+}
+
+function renderSheet(){
+  const S = $("#sheet");
+  if(!DATA){ S.innerHTML = ""; return; }
+  let h = "";
+  if(TAB === "scene"){
+    const S2 = SCENE;
+    let head = `<div style="padding:12px">
+      <div class="muted small" style="max-width:660px;line-height:1.5">
+      Runs the models together and builds one scene representation per frame.
+      Models the camera view cannot support are skipped rather than run and
+      reported anyway. Where two models disagree, both claims are kept.</div>
+      <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+        <label class="small">profile
+          <select id="scprof"><option>low</option><option selected>balanced</option><option>quality</option></select></label>
+        <label class="small">seconds <input id="scsec" value="20" style="width:52px"></label>
+        <label class="small"><input type="checkbox" id="m_signs" checked> signs</label>
+        <label class="small"><input type="checkbox" id="m_lane" checked> lane</label>
+        <label class="small"><input type="checkbox" id="m_seg" checked> segmentation</label>
+        <label class="small"><input type="checkbox" id="m_trk" checked> tracking</label>
+        <label class="small"><input type="checkbox" id="m_obj"> objects (needs weights)</label>
+        <label class="small"><input type="checkbox" id="m_sem"> semantic (needs weights)</label>
+        <label class="small"><input type="checkbox" id="m_dep"> depth (needs weights)</label>
+        <label class="small"><input type="checkbox" id="m_gp" checked> ground-plane range</label>
+        <button id="scbtn">Run</button>
+      </div></div>`;
+    if(!S2){
+      S.innerHTML = head + `<div class="muted small" style="padding:0 12px">No scene analysis for this clip yet.</div>`;
+      const b=$("#scbtn"); if(b) b.onclick = runScene;
+      return;
+    }
+    const sm = S2.summary;
+    let ev = (sm.scene_events||[]).map(e =>
+      `<div class="small">· <span class="mono">${e.t.toFixed(2)}s</span> <b>${esc(e.event)}</b> ${esc(e.subject)} — ${esc(e.detail)} <span style="color:var(--dim)">(${esc(e.evidence)})</span></div>`).join("");
+    if(!ev) ev = `<div class="small muted">no events met the evidence threshold</div>`;
+    let miss = "";
+    if(sm.models_unavailable && Object.keys(sm.models_unavailable).length){
+      miss = `<div class="small" style="color:#ffcc66;margin-top:6px">not run: `
+        + Object.keys(sm.models_unavailable).join(", ") + `</div>`;
+    }
+    S.innerHTML = head + `<div style="padding:0 12px 12px">
+      <div id="scnow" class="small" style="margin-bottom:10px;min-height:70px"></div>
+      <div class="small" style="color:var(--dim)">
+        ${sm.frames_analysed} frames · ${sm.analysis_fps} fps ·
+        ${sm.tracks} tracks · ${sm.n_disagreements} disagreements ·
+        view ${esc(sm.camera_view)}</div>
+      <div class="small" style="color:var(--dim)">`
+      + Object.entries(sm.ms_per_frame_by_model||{}).map(([k,v])=>`${k} ${v}ms`).join(" &nbsp; ")
+      + `</div>${miss}
+      <div style="margin-top:10px"><b>scene events</b></div>${ev}
+    </div>`;
+    const b=$("#scbtn"); if(b) b.onclick = runScene;
+    paintScene();
+    return;
+  }
+  if(TAB === "drive"){
+    if(!DRIVE){
+      S.innerHTML = `<div style="padding:14px">
+        <div class="muted small" style="max-width:620px;line-height:1.55">
+        The driving model reads the road geometry out of each frame - where the car
+        sits across the lane, how far its nose is off the lane direction, how sharply
+        the road bends ahead - and a Stanley controller turns those into a steering
+        angle. It cannot steer a recording, so what you get here is the steering it
+        <i>would</i> command, frame by frame.</div>
+        <button id="drvbtn" style="margin-top:12px">Run the driving model on this clip</button>
+      </div>`;
+      const b = $("#drvbtn"); if(b) b.onclick = runDrive;
+      return;
+    }
+    S.innerHTML = `<div style="padding:10px 12px">
+      <div id="dnow" class="small" style="margin-bottom:8px">&nbsp;</div>
+      <canvas id="dcv1" style="width:100%;height:60px;display:block;margin-bottom:6px"></canvas>
+      <canvas id="dcv2" style="width:100%;height:60px;display:block"></canvas>
+      <div class="muted small" style="margin-top:8px">
+        ${DRIVE.rows.length} frames analysed - click the traces' parent timeline to seek.
+      </div></div>`;
+    paintDrive();
+    return;
+  }
+  if(TAB === "signs"){
+    h = `<table><tr><th>t</th><th>sign</th><th>value</th><th>std</th>
+         <th>conf</th><th>max px</th><th>frames</th></tr>`;
+    for(const s of DATA.signs) h += `<tr class="clk" data-seek="${s.t_first}">
+      <td class="mono">${fmt(s.t_first)}</td><td>${esc(pretty(s.name))}</td>
+      <td class="mono">${s.value??""}</td><td class="muted">${esc(s.region||"")}</td>
+      <td class="mono">${s.conf}</td><td class="mono">${s.max_px}</td>
+      <td class="mono">${s.hits}</td></tr>`;
+    if(!DATA.signs.length) h += `<tr><td colspan="7" class="muted">no signs read</td></tr>`;
+    h += `</table>`;
+  } else if(TAB === "lights"){
+    h = `<table><tr><th>t</th><th>head</th><th>state</th><th>until</th>
+         <th>size</th></tr>`;
+    let n=0;
+    for(const L of DATA.lights) for(const sp of L.spans){ n++;
+      h += `<tr class="clk" data-seek="${sp.t_start}">
+      <td class="mono">${fmt(sp.t_start)}</td><td class="mono">#${L.id}</td>
+      <td><span class="sev ${sp.state==="red"?"critical":sp.state==="amber"?"minor":"ok"}">${esc(sp.state)}</span></td>
+      <td class="mono">${fmt(sp.t_end)}</td>
+      <td class="mono">${(L.max_area_frac*100).toFixed(2)}%</td></tr>`; }
+    if(!n) h += `<tr><td colspan="5" class="muted">no traffic lights read</td></tr>`;
+    h += `</table>`;
+  } else if(TAB === "ego"){
+    h = `<table><tr><th>t</th><th>manoeuvre</th><th>degrees</th><th>until</th></tr>`;
+    for(const e of DATA.ego) h += `<tr class="clk" data-seek="${e.t_start}">
+      <td class="mono">${fmt(e.t_start)}</td><td>${esc(pretty(e.event))}</td>
+      <td class="mono">${e.degrees? e.degrees.toFixed(0):""}</td>
+      <td class="mono">${fmt(e.t_end)}</td></tr>`;
+    if(!DATA.ego.length) h += `<tr><td colspan="4" class="muted">no manoeuvres</td></tr>`;
+    h += `</table>`;
+  } else {
+    const r = DATA.run, v = DATA.video, c = DATA.calibration;
+    h = `<table>
+      <tr><td class="muted">clip</td><td class="mono">${esc(v.name)} · ${v.width}×${v.height} · ${v.fps} fps · ${v.duration??"?"} s</td></tr>
+      <tr><td class="muted">analysed</td><td class="mono">${r.analysed_frames} frames in ${r.seconds}s · step ${r.stride} · conf ${r.conf} · ${esc(r.backend)}</td></tr>
+      <tr><td class="muted">detector</td><td class="mono">${esc(r.detector||"off")}</td></tr>
+      <tr><td class="muted">model</td><td class="mono">${r.model_labels} labels</td></tr>
+      <tr><td class="muted">turn scale</td><td class="mono">${esc(c.note)}</td></tr>
+      <tr><td class="muted">speed</td><td class="mono">${esc(DATA.speed.note)}</td></tr>
+      <tr><td class="muted">ignored</td><td class="mono">${r.static_regions.length} static region(s)</td></tr>
+      </table>`;
+  }
+  S.innerHTML = h;
+  S.querySelectorAll("[data-seek]").forEach(el =>
+    el.addEventListener("click", () => seek(+el.dataset.seek)));
+}
+
+function renderTimeline(){
+  const tl = $("#tl");
+  [...tl.querySelectorAll(".span,.mk,.ev,.lbl")].forEach(e=>e.remove());
+  if(!DATA) return;
+  const D = DATA.video.duration || vid.duration || 1;
+  const pc = t => Math.max(0, Math.min(100, 100*t/D));
+  for(const L of DATA.lights) for(const sp of L.spans){
+    const d = document.createElement("div");
+    d.className = "span";
+    d.style.left = pc(sp.t_start)+"%";
+    d.style.width = Math.max(0.4, pc(sp.t_end)-pc(sp.t_start))+"%";
+    d.style.background = sp.state==="red"?cssv("--crit"):
+                         sp.state==="amber"?cssv("--minor"):
+                         sp.state==="green"?cssv("--ok"):cssv("--adv");
+    d.title = sp.state+" "+fmt(sp.t_start);
+    tl.appendChild(d);
+  }
+  for(const s of DATA.signs){
+    const d = document.createElement("div");
+    d.className = "mk"; d.style.left = pc(s.t_first)+"%";
+    d.style.background = cssv("--accent");
+    d.title = pretty(s.name)+(s.value?" "+s.value:"")+" @"+fmt(s.t_first);
+    tl.appendChild(d);
+  }
+  for(const e of DATA.ego){
+    const d = document.createElement("div");
+    d.className = "ev"; d.style.left = pc(e.t_start)+"%";
+    d.style.width = Math.max(0.5, pc(e.t_end)-pc(e.t_start))+"%";
+    d.style.background = e.event==="stopped" ? "#3a4250" : "#5b6cff";
+    d.title = pretty(e.event)+" @"+fmt(e.t_start);
+    tl.appendChild(d);
+  }
+  for(const f of (DATA.report.findings||[])){
+    const d = document.createElement("div");
+    d.className = "mk"; d.style.left = pc(f.t)+"%";
+    d.style.top = "4px"; d.style.height="26px"; d.style.width="3px";
+    d.style.background = cssv(SEV[f.severity]||"--adv");
+    d.title = f.title+" @"+fmt(f.t);
+    tl.appendChild(d);
+  }
+}
+
+// -------------------------------------------------------------- overlay
+function resizeOverlay(){
+  const r = vid.getBoundingClientRect(), s = $("#stage").getBoundingClientRect();
+  ov.width = Math.max(1, Math.round(r.width));
+  ov.height = Math.max(1, Math.round(r.height));
+  ov.style.left = (r.left - s.left) + "px";
+  ov.style.top = (r.top - s.top) + "px";
+  ov.style.width = r.width+"px"; ov.style.height = r.height+"px";
+}
+
+function nearest(path, t, tol){
+  let best = null, bd = 1e9;
+  for(const p of path){ const d = Math.abs(p[0]-t); if(d<bd){bd=d;best=p;} }
+  return bd<=tol ? best : null;
+}
+
+function box(x,y,w,h,col,label){
+  const W = ov.width, H = ov.height;
+  const X = x*W, Y = y*H, Wd = w*W, Hd = h*H;
+  ctx.lineWidth = 2; ctx.strokeStyle = col;
+  ctx.strokeRect(X, Y, Wd, Hd);
+  if(!label) return;
+  ctx.font = "600 12px ui-monospace,Menlo,Consolas,monospace";
+  const tw = ctx.measureText(label).width + 8;
+  const ty = Y > 18 ? Y-17 : Y+Hd+1;
+  ctx.fillStyle = col; ctx.fillRect(X, ty, tw, 16);
+  ctx.fillStyle = "#07090c"; ctx.fillText(label, X+4, ty+12);
+}
+
+function drawOverlay(){
+  ctx.clearRect(0,0,ov.width,ov.height);
+  if(DATA && vid.readyState>0){
+    const t = vid.currentTime, tol = 0.6*(DATA.run.stride/(DATA.video.fps||25))+0.09;
+    for(const s of DATA.signs){
+      const p = nearest(s.box_norm, t, Math.max(tol,0.12));
+      if(p) box(p[1],p[2],p[3],p[4], cssv("--accent"),
+                pretty(s.name)+(s.value?" "+s.value:"")+"  "+p[5]);
+    }
+    for(const L of DATA.lights){
+      const p = nearest(L.box_norm, t, Math.max(tol,0.12));
+      if(p){
+        const st = p[5]||"";
+        const c = st.startsWith("red")?cssv("--crit"):
+                  st.startsWith("amber")?cssv("--minor"):
+                  st.startsWith("green")?cssv("--ok"):cssv("--adv");
+        box(p[1],p[2],p[3],p[4], c, st+"  "+p[6]);
+      }
+    }
+    const D = DATA.video.duration||vid.duration||1;
+    $("#cur").style.left = (100*t/D)+"%";
+    $("#clock").textContent = t.toFixed(1)+" / "+D.toFixed(1)+" s";
+  }
+  requestAnimationFrame(drawOverlay);
+}
+
+function seek(t){ if(!isFinite(t)) return; vid.currentTime = Math.max(0,t-0.6); vid.pause(); setPP(); }
+function setPP(){ $("#pp").textContent = vid.paused ? "Play" : "Pause"; }
+
+// ----------------------------------------------------------------- wire
+$("#file").addEventListener("change", e => openFile(e.target.value));
+$("#go").addEventListener("click", analyse);
+$("#pick").addEventListener("click", ()=>$("#fin").click());
+$("#fin").addEventListener("change", e => { if(e.target.files[0]) upload(e.target.files[0]); });
+$("#pp").addEventListener("click", ()=>{ vid.paused? vid.play(): vid.pause(); setPP(); });
+vid.addEventListener("play", setPP); vid.addEventListener("pause", setPP);
+vid.addEventListener("loadedmetadata", ()=>{ resizeOverlay(); renderTimeline(); });
+vid.addEventListener("error", ()=> status(
+  "the browser could not decode this clip - analysis still works, only the "
+  + "preview is affected"));
+window.addEventListener("resize", resizeOverlay);
+vid.addEventListener("timeupdate", () => { if(TAB === "drive") paintDrive(); if(TAB === "scene") paintScene(); });
+$("#tl").addEventListener("click", e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const D = (DATA && DATA.video.duration) || vid.duration || 0;
+  if(D) { vid.currentTime = D * (e.clientX-r.left)/r.width; }
+});
+$("#tabs").addEventListener("click", e => {
+  const t = e.target.closest(".tab"); if(!t) return;
+  [...document.querySelectorAll(".tab")].forEach(x=>x.classList.toggle("on", x===t));
+  TAB = t.dataset.t; renderSheet();
+});
+document.addEventListener("keydown", e => {
+  if(e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if(e.code === "Space"){ e.preventDefault(); vid.paused? vid.play(): vid.pause(); setPP(); }
+  if(e.key === "ArrowLeft") vid.currentTime = Math.max(0, vid.currentTime-1);
+  if(e.key === "ArrowRight") vid.currentTime += 1;
+});
+
+async function upload(f){
+  status("uploading "+f.name+" …");
+  const r = await fetch("/api/upload?name="+encodeURIComponent(f.name),
+                        {method:"POST", body:f});
+  const j = await r.json();
+  if(j.error){ status("upload failed: "+j.error); return; }
+  status("uploaded");
+  await refreshFiles(j.name); openFile(j.name);
+}
+let dragN = 0;
+window.addEventListener("dragenter", e=>{ e.preventDefault(); dragN++; $("#drop").classList.add("on"); });
+window.addEventListener("dragover", e=>e.preventDefault());
+window.addEventListener("dragleave", e=>{ if(--dragN<=0) $("#drop").classList.remove("on"); });
+window.addEventListener("drop", e=>{
+  e.preventDefault(); dragN=0; $("#drop").classList.remove("on");
+  const f = e.dataTransfer.files[0]; if(f) upload(f);
+});
+
+(async function init(){
+  const files = await refreshFiles();
+  if(files.length){ $("#file").value = files[0].name; openFile(files[0].name); }
+  drawOverlay();
+  try{
+    const s = await (await fetch("/api/status")).json();
+    const real = s.metrics && s.metrics.real && s.metrics.real.sign;
+    const det = s.weights && (s.weights["spotnet.onnx"] || s.weights["spotnet.pt"]);
+    if(real && real.recall_union != null){
+      status(`model ready · finds ${(real.recall_union*100).toFixed(0)}% of real signs`
+             + (det ? " · learned detector on" : ""));
+    } else if(s.metrics && s.metrics.top1_signs){
+      status(`model ready · ${(s.metrics.top1_signs*100).toFixed(1)}% on held-out signs`
+             + (det ? " · learned detector on" : ""));
+    } else status("model not trained yet");
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
